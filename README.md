@@ -43,7 +43,13 @@ The workflow follows these steps:
 
 ## 📸 Workflow Overview
 
+### n8n Workflow
+
 ![Workflow Overview](workflow.png)
+
+### Generated Output in Google Sheets
+
+![Google Sheets Output](google-sheet-output.png)
 
 ---
 
