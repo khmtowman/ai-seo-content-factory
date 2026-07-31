@@ -45,18 +45,19 @@ The workflow follows these steps:
 
 ### n8n Workflow
 
-![Workflow Overview](workflow.png)
+![Workflow Overview](AI%20SEO%20Content%20Factory.png)
 
 ### Generated Output in Google Sheets
 
-![Google Sheets Output](google-sheet-output.png)
+![Google Sheets Output](Google%20Sheet%20Output.png)
 
 ---
 
 ## 📁 Repository Contents
 
 - AI SEO Content Factory.json
-- workflow.png
+- AI SEO Content Factory.png
+- Google Sheet Output.png
 - README.md
 
 ---
