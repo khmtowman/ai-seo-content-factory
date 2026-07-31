@@ -1,0 +1,732 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "name": "Replace Me",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -208
+      ],
+      "id": "7aef2ec4-8c8c-4a42-aa59-779096b75fe8"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.KEYWORD }}",
+        "contextWindowLength": 100
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -272,
+        -144
+      ],
+      "id": "7c5c959a-8ea7-4427-a188-2de92021a1e6",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1104,
+        -464
+      ],
+      "id": "8b94000a-5797-48a0-9e00-c75e71e729c8",
+      "name": "step 1: workflow execution",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1zPVueBxNtq3FHowsdpZv5JC99rukJw2Zwc9Ok5XiZHc",
+          "mode": "list",
+          "cachedResultName": "AI SEO Content Factory (Google Sheets Automation)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zPVueBxNtq3FHowsdpZv5JC99rukJw2Zwc9Ok5XiZHc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Data Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zPVueBxNtq3FHowsdpZv5JC99rukJw2Zwc9Ok5XiZHc/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1104,
+        -272
+      ],
+      "id": "02e34186-3d87-496a-804f-5ee11226d7c5",
+      "name": "Step 2: Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ibO56jW6fKOuJIDz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7b77053e-d534-47a3-8171-794a6cdb78ca",
+              "leftValue": "={{ $json.STATUS }}",
+              "rightValue": "New",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "0bb50e85-cc32-490b-87d0-588adad95307",
+              "leftValue": "={{ $json.ARTICLE }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "717f1a0b-ab68-44ad-a9d8-e9fe71fb1f76",
+              "leftValue": "={{ $json.ARTICLE }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1104,
+        -64
+      ],
+      "id": "bee27864-24d9-4229-a7b1-a00b3a95ed9e",
+      "name": "Step 3: Is Row New & Empty"
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -800,
+        -400
+      ],
+      "id": "e1359c8d-0aa8-45c8-8e07-8a1663bd2bf5",
+      "name": "Step 4: Process Rows One by One"
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -592,
+        -416
+      ],
+      "id": "3f40cc92-4c83-46f3-820d-21b30a067196",
+      "name": "step 4_2: delay for LLM chat model credentials",
+      "webhookId": "1433c6f9-1243-4e0d-b52b-d3e164b8e03f"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write content using this keyword: {{ $json.KEYWORD }}\n\nCategory: {{ $json.CATEGORY }}\n\nWord count: {{ $json['WORD COUNT'] }}\n\nReturn output in JSON with these keys:\n\n{\n  \"row_number\": \"$input.item.json.row_number\",\n  \"article\": \"...\",\n  \"meta_title\": \"...\",\n  \"meta_description\": \"...\",\n  \"tags\": \"tag1, tag2, tag3...\"\n}\n\nRules:\n- Meta title must be max 60 characters\n- Meta description must be max 155 characters\n- Tags must be exactly 7, comma separated\n- Article must respect the word count\n- No extra text\n- Only valid JSON\n",
+        "options": {
+          "systemMessage": "You are a professional SEO writer.\nYou always follow instructions strictly.\nYou always return valid JSON.\nYou never add explanations or formatting.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -432,
+        -416
+      ],
+      "id": "7f1e9f93-5db1-4630-9d95-864f2c28354c",
+      "name": "Step 5: Generate SEO Content",
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => {\n  let parsed;\n\n  try {\n    parsed = JSON.parse(item.json.output);\n  } catch (error) {\n    throw new Error(\"AI returned invalid JSON\");\n  }\n\n  return {\n    json: {\n      article: parsed.article || \"\",\n      meta_title: parsed.meta_title || \"\",\n      meta_description: parsed.meta_description || \"\",\n      tags: parsed.tags || \"\"\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        -144
+      ],
+      "id": "56931eb9-2e91-4b2a-819c-514d6850d8dc",
+      "name": "Step 6: Parse AI Output"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1zPVueBxNtq3FHowsdpZv5JC99rukJw2Zwc9Ok5XiZHc",
+          "mode": "list",
+          "cachedResultName": "AI SEO Content Factory (Google Sheets Automation)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zPVueBxNtq3FHowsdpZv5JC99rukJw2Zwc9Ok5XiZHc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Data Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zPVueBxNtq3FHowsdpZv5JC99rukJw2Zwc9Ok5XiZHc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ARTICLE": "={{ $json.article }}",
+            "META TITLE": "={{ $json.meta_title }}",
+            "META DESCRIPTION": "={{ $json.meta_description }}",
+            "TAGS": "={{ $json.tags }}",
+            "STATUS": "Done",
+            "row_number": "={{ $('Step 2: Get row(s) in sheet').item.json.row_number }}",
+            "LAST UPDATED ": "={{ new Date().toISOString() }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "KEYWORD",
+              "displayName": "KEYWORD",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "CATEGORY",
+              "displayName": "CATEGORY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "WORD COUNT",
+              "displayName": "WORD COUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ARTICLE",
+              "displayName": "ARTICLE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "META TITLE",
+              "displayName": "META TITLE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "META DESCRIPTION",
+              "displayName": "META DESCRIPTION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TAGS",
+              "displayName": "TAGS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "STATUS",
+              "displayName": "STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LAST UPDATED ",
+              "displayName": "LAST UPDATED ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ERROR",
+              "displayName": "ERROR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "article",
+              "displayName": "article",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "meta_title",
+              "displayName": "meta_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "meta_description",
+              "displayName": "meta_description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "tags",
+              "displayName": "tags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        -144
+      ],
+      "id": "f0b68b04-ed52-4c60-bc02-1e4c6d4cfce5",
+      "name": "Step 7: Update SEO Row",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ibO56jW6fKOuJIDz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "62ce3d54-7f6c-478c-b164-009951cf0f4e",
+              "leftValue": "={{ !!$json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -144,
+        -416
+      ],
+      "id": "83732739-985d-421b-87c8-b13744dd0360",
+      "name": "Step 5_2: AI Error?",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1zPVueBxNtq3FHowsdpZv5JC99rukJw2Zwc9Ok5XiZHc",
+          "mode": "list",
+          "cachedResultName": "AI SEO Content Factory (Google Sheets Automation)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zPVueBxNtq3FHowsdpZv5JC99rukJw2Zwc9Ok5XiZHc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Data Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zPVueBxNtq3FHowsdpZv5JC99rukJw2Zwc9Ok5XiZHc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "STATUS": "Error",
+            "ERROR": "={{ $json.error}}",
+            "LAST UPDATED ": "={{ $now }}",
+            "row_number": "={{ $('Step 2: Get row(s) in sheet').item.json.row_number }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "KEYWORD",
+              "displayName": "KEYWORD",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CATEGORY",
+              "displayName": "CATEGORY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "WORD COUNT",
+              "displayName": "WORD COUNT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ARTICLE",
+              "displayName": "ARTICLE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "META TITLE",
+              "displayName": "META TITLE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "META DESCRIPTION",
+              "displayName": "META DESCRIPTION",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TAGS",
+              "displayName": "TAGS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "STATUS",
+              "displayName": "STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LAST UPDATED ",
+              "displayName": "LAST UPDATED ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ERROR",
+              "displayName": "ERROR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        176,
+        -432
+      ],
+      "id": "8d9542df-f273-407e-80de-ed68ea3e5e52",
+      "name": "Step 8: Error Handling",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ibO56jW6fKOuJIDz",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -144
+      ],
+      "id": "cad98bd2-e07d-4c19-99b0-b1e01db8f2ca",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "XKBqVmfneF9ObjXl",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Replace Me": {
+      "main": [
+        [
+          {
+            "node": "Step 4: Process Rows One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Step 5: Generate SEO Content",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "step 1: workflow execution": {
+      "main": [
+        [
+          {
+            "node": "Step 2: Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Step 2: Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Step 3: Is Row New & Empty",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Step 3: Is Row New & Empty": {
+      "main": [
+        [
+          {
+            "node": "Step 4: Process Rows One by One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Step 4: Process Rows One by One": {
+      "main": [
+        [
+          {
+            "node": "step 4_2: delay for LLM chat model credentials",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Replace Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "step 4_2: delay for LLM chat model credentials": {
+      "main": [
+        [
+          {
+            "node": "Step 5: Generate SEO Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Step 5: Generate SEO Content": {
+      "main": [
+        [
+          {
+            "node": "Step 5_2: AI Error?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Step 6: Parse AI Output": {
+      "main": [
+        [
+          {
+            "node": "Step 7: Update SEO Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Step 5_2: AI Error?": {
+      "main": [
+        [
+          {
+            "node": "Step 8: Error Handling",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Step 6: Parse AI Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Step 5: Generate SEO Content",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ed400ccdf8b3fb2dc243ff9791d338154c1aebfa79748d326e4b68301d2e9cc0"
+  }
+}
