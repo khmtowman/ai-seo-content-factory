@@ -33,11 +33,14 @@ An AI-powered SEO content automation workflow built using n8n, Google Sheets, an
 
 The workflow follows these steps:
 
-1. Read keywords from Google Sheets
-2. Send keywords to the AI model
-3. Generate draft content
-4. Process and format the generated output
-5. Update Google Sheets with the generated content
+1. A Manual Trigger starts a run.
+2. Get the rows from Google Sheets.
+3. Keep only rows that are new and still empty.
+4. Loop over the rows, one at a time.
+5. Wait between requests (see limitations below).
+6. An AI Agent (Gemini) writes the draft content for each keyword.
+7. If the AI returns an error, it is logged to an error sheet.
+8. Otherwise the output is parsed into a clean structure and written back to the row.
 
 ---
 
@@ -67,3 +70,17 @@ The workflow follows these steps:
 **Md. Towfikur Rahman**
 
 Aspiring AI Automation Engineer
+
+---
+
+## How this was built
+<!-- Section added by Claude at Towfik's request on 21 Dec 2026, from his own explanations. -->
+
+- **Mostly built by me.** AI helped with two parts: the AI Agent's instructions (the prompt) and the code in the Parse AI Output node. Uploaded to GitHub on 31 Jul 2026.
+- **What I can now explain myself (reviewed Dec 2026):** the whole flow above, including why the loop, the IF checks and the error branch are there.
+- **What I understand only in outline:** the code in the Parse AI Output node.
+- **What I would change:**
+  1. The Wait is connected to the loop's `done` output, so it pauses once instead of between rows. It should sit on the `loop` output, followed by the AI Agent and the update, and then return to the loop.
+  2. A leftover placeholder node, `Replace Me`, is still in the loop.
+  3. There is no quality check on the drafts, and the run is started by hand.
+- **Status:** reviewed in n8n 3.x read-only, not re-run. A v2 rebuild is planned.
